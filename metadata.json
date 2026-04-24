@@ -1,0 +1,6 @@
+{
+  "name": "BaseFlow",
+  "description": "Real-time Base node monitoring and onchain interactions dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

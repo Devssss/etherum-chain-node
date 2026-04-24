@@ -1,0 +1,21 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "BaseFlow",
+    "homeUrl": "https://baseflow.app",
+    "iconUrl": "https://baseflow.app/icon.png",
+    "splashImageUrl": "https://baseflow.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "webhookUrl": "https://baseflow.app/api/webhook",
+    "subtitle": "Real-time Node Monitoring",
+    "description": "Monitor Base node status and interact onchain.",
+    "screenshotUrls": [],
+    "primaryCategory": "social",
+    "tags": ["base", "miniapp", "analytics"]
+  }
+}
