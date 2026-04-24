@@ -5,11 +5,12 @@ import { sdk } from '@farcaster/miniapp-sdk';
 import { ConnectWallet, Wallet, WalletDropdown, WalletDropdownDisconnect } from '@coinbase/onchainkit/wallet';
 import { Address, Identity, Name, Badge, Avatar } from '@coinbase/onchainkit/identity';
 import { motion, AnimatePresence } from 'motion/react';
-import { Activity, Cpu, Globe, Hash, Zap, ChevronRight, Terminal as TerminalIcon, ShieldCheck } from 'lucide-react';
+import { Activity, Cpu, Globe, Hash, Zap, ChevronRight, Terminal as TerminalIcon, ShieldCheck, Layers } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function Home() {
   const [isReady, setIsReady] = useState(false);
-  const [blockHeight, setBlockHeight] = useState(12450892);
+  const [blockHeight, setBlockHeight] = useState(18452109);
   const [gasPrice, setGasPrice] = useState(0.015);
   const [tps, setTps] = useState(12.4);
 
@@ -27,34 +28,36 @@ export default function Home() {
 
     const interval = setInterval(() => {
       setBlockHeight(prev => prev + 1);
-      setGasPrice(prev => Math.max(0.001, prev + (Math.random() - 0.5) * 0.002));
+      setGap(prev => Math.max(1, prev + (Math.random() - 0.5) * 5));
       setTps(prev => Math.max(1, prev + (Math.random() - 0.5) * 2));
     }, 2000);
 
     return () => clearInterval(interval);
   }, []);
 
+  const [gap, setGap] = useState(14.2);
+
   if (!isReady) return null;
 
   return (
-    <main className="min-h-screen technical-grid flex flex-col font-mono text-white/90 selection:bg-blue-500/30">
-      {/* Header */}
-      <header className="border-b border-white/10 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center font-bold text-lg">B</div>
-          <div>
-            <h1 className="font-bold text-sm tracking-tight leading-none">BASEFLOW_CORE</h1>
-            <p className="text-[10px] opacity-40 uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Node v2.4.1 // Mainnet-Synced
-            </p>
-          </div>
+    <main className="h-screen w-full flex flex-col bg-slate-950 text-slate-100 font-sans overflow-hidden">
+      {/* Top Navigation */}
+      <nav className="h-16 border-b border-slate-800 flex items-center justify-between px-8 bg-slate-900/50 shrink-0">
+        <div className="flex items-center gap-4">
+          <div className="w-8 h-8 bg-indigo-500 rounded-sm flex items-center justify-center font-bold text-lg text-white">B</div>
+          <span className="font-mono tracking-wider text-sm opacity-80 underline underline-offset-4 decoration-indigo-500">NODE_CONTROL_v4.0.2</span>
+        </div>
+        
+        <div className="hidden md:flex gap-8 text-[11px] font-mono">
+          <HeaderStat label="Network" value="LIVE_BASE" color="text-emerald-400" />
+          <HeaderStat label="Peers" value="1,402 Active" />
+          <HeaderStat label="Uptime" value="99.982%" />
         </div>
 
         <div className="flex items-center gap-4">
           <Wallet>
-            <ConnectWallet className="bg-white/5 border border-white/10 hover:bg-white/10 transition-colors h-9 px-4 rounded text-xs font-mono">
-              <Avatar className="h-5 w-5 mr-2" />
+            <ConnectWallet className="bg-slate-900 border border-slate-800 hover:bg-slate-800 transition-all h-9 px-4 rounded-none text-[11px] font-mono uppercase tracking-widest text-slate-300 hover:border-indigo-500/50">
+              <Avatar className="h-4 w-4 mr-2" />
               <Name />
             </ConnectWallet>
             <WalletDropdown>
@@ -68,122 +71,188 @@ export default function Home() {
             </WalletDropdown>
           </Wallet>
         </div>
-      </header>
+      </nav>
 
-      {/* Main Stats Rail */}
-      <section className="grid grid-cols-1 md:grid-cols-4 border-b border-white/10">
-        <StatBox icon={<Hash className="w-4 h-4 text-blue-400" />} label="Block Height" value={blockHeight.toLocaleString()} />
-        <StatBox icon={<Zap className="w-4 h-4 text-amber-400" />} label="TPS (Actual)" value={`${tps.toFixed(1)}`} />
-        <StatBox icon={<Activity className="w-4 h-4 text-emerald-400" />} label="Gas Price (Gwei)" value={`${gasPrice.toFixed(4)}`} />
-        <StatBox icon={<Globe className="w-4 h-4 text-purple-400" />} label="Uptime" value="99.998%" />
-      </section>
-
-      {/* Primary Dashboard Area */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3">
-        {/* Left: Stream View */}
-        <div className="lg:col-span-2 border-r border-white/10 p-6 space-y-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 flex items-center gap-2">
-              <TerminalIcon className="w-3 h-3" />
-              Live Stream Input
-            </h2>
-            <div className="flex items-center gap-4 text-[10px] opacity-40">
-              <span>FILTERS: ALL_TXN</span>
-              <span>AUTO_SCROLL: ON</span>
-            </div>
+      {/* Main Content Area */}
+      <div className="flex-1 grid grid-cols-12 gap-px bg-slate-800 overflow-hidden">
+        {/* Sidebar */}
+        <aside className="col-span-3 bg-slate-950 flex flex-col p-6 overflow-y-auto">
+          <h2 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-6">Active Infrastructure</h2>
+          
+          <div className="space-y-3">
+            <InfrastructureCard
+              id="BASE-NODE-01"
+              tx="0x4A...21E8"
+              status="emerald"
+              sync="100%"
+              active
+            />
+            <InfrastructureCard
+              id="BASE-MIX-01"
+              tx="0x8C...99B1"
+              status="amber"
+              sync="98.4%"
+            />
+            <InfrastructureCard
+              id="ETH-NODE-02"
+              tx="0x1B...FF02"
+              status="slate"
+              sync="OFFLINE"
+              disabled
+            />
           </div>
 
-          <div className="space-y-1">
-            <AnimatePresence mode="popLayout">
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={blockHeight - i}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.3 }}
-                  className="technical-row group"
-                >
-                  <span className="text-blue-500/60">#{blockHeight - i}</span>
-                  <span className="truncate opacity-80">Sequencer_Batch_Commit :: 0x{Math.random().toString(16).slice(2, 40)}...</span>
-                  <span className="text-right text-[11px] opacity-40">{(Math.random() * 0.1).toFixed(4)} ETH</span>
-                  <span className="text-right flex justify-end">
-                    <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </span>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Right: Node Info & Controls */}
-        <div className="bg-white/[0.02] p-6 space-y-8">
-          <div>
-            <h3 className="label-mono mb-4">Network Health</h3>
-            <div className="space-y-4">
-              <HealthGauge label="Sequencer Connectivity" status="OPTIMAL" progress={98} />
-              <HealthGauge label="Peer Count" status="64 PEERS" progress={100} />
-              <HealthGauge label="Memory Usage" status="4.2GB / 16GB" progress={26} />
-            </div>
-          </div>
-
-          <div className="p-4 border border-blue-500/20 bg-blue-500/5 rounded">
-            <div className="flex items-center gap-2 mb-2 text-blue-400">
-              <ShieldCheck className="w-4 h-4" />
-              <span className="text-[11px] font-bold uppercase tracking-wider">Node Security Check</span>
-            </div>
-            <p className="text-[10px] leading-relaxed opacity-60">
-              Your ephemeral node connection is secured via Base RPC-Gate. All signatures are processed client-side.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="label-mono mb-4 text-amber-500/80">Danger Zone</h3>
-            <button className="w-full py-3 border border-red-500/20 hover:bg-red-500/10 text-red-400 text-xs transition-all flex items-center justify-center gap-2">
-              <Cpu className="w-3 h-3" />
-              FORCE_REBOOT_SEQUENCER
+          <div className="mt-auto">
+            <button className="w-full py-3 border border-slate-800 text-[10px] font-mono uppercase tracking-widest hover:bg-slate-900 transition-all hover:border-indigo-500/30">
+              + Add New Chain
             </button>
           </div>
-        </div>
+        </aside>
+
+        {/* Central Monitoring Panel */}
+        <section className="col-span-9 bg-slate-950 p-8 flex flex-col gap-8 technical-grid">
+          <div className="grid grid-cols-3 gap-6">
+            <MetricCard label="Current Block" value={blockHeight.toLocaleString()} />
+            <MetricCard label="Avg. Latency" value={`${gap.toFixed(1)}ms`} color="text-indigo-400" />
+            <MetricCard label="Data Ingress" value="2.4gb/s" />
+          </div>
+
+          <div className="flex-1 flex gap-6 min-h-0">
+            {/* Graph Visual */}
+            <div className="flex-[2] border border-slate-800 bg-slate-900/10 p-6 flex flex-col min-h-0">
+              <div className="flex justify-between items-center mb-6 shrink-0">
+                <h3 className="text-[10px] font-bold uppercase tracking-widest opacity-80">Chain Propagation Density</h3>
+                <span className="text-[10px] font-mono text-indigo-500 px-2 py-0.5 border border-indigo-500/30 rounded">LIVE_FEED</span>
+              </div>
+              <div className="flex-1 flex items-end gap-1 pb-4 overflow-hidden">
+                {[...Array(20)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ height: 0 }}
+                    animate={{ height: `${Math.random() * 100}%` }}
+                    className={cn(
+                      "flex-1 bg-slate-800",
+                      i > 12 && "bg-indigo-500/20",
+                      i > 15 && "bg-indigo-500/60",
+                      i === 19 && "bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.5)]"
+                    )}
+                  />
+                ))}
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-slate-500 shrink-0">
+                <span>T-60s</span>
+                <span>T-30s</span>
+                <span>NOW</span>
+              </div>
+            </div>
+
+            {/* Utility Panels */}
+            <div className="flex-1 flex flex-col gap-6">
+              <div className="border border-slate-800 p-4 bg-slate-900/20">
+                 <h4 className="text-[10px] font-bold uppercase text-slate-500 mb-4 tracking-wider">Resource Allocation</h4>
+                 <div className="space-y-4">
+                   <ResourceBar label="CPU" value={42} />
+                   <ResourceBar label="RAM" value={68} />
+                   <ResourceBar label="SSD" value={12} />
+                 </div>
+              </div>
+
+              <div className="border border-slate-800 p-4 flex flex-col justify-between h-[160px] bg-slate-900/30">
+                <h4 className="text-[10px] font-bold uppercase text-slate-500">Security Hash</h4>
+                <div className="font-mono text-[11px] leading-tight text-indigo-300 break-all opacity-70">
+                  88f3-a12b-99ce-4451-d32e-001a-cf2b-77e1-889a-021c
+                </div>
+                <div className="flex justify-end pt-4">
+                  <div className="w-8 h-8 grid grid-cols-2 gap-0.5 opacity-40">
+                    <div className="bg-indigo-500"></div>
+                    <div className="bg-slate-700"></div>
+                    <div className="bg-slate-700"></div>
+                    <div className="bg-indigo-500"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      {/* Footer Rail */}
-      <footer className="border-t border-white/10 px-6 py-3 flex items-center justify-between text-[10px] opacity-30">
-        <div className="flex items-center gap-6">
-          <span>LATENCY: 42MS</span>
-          <span>REGION: AWS-US-EAST-1</span>
-          <span>MODE: READ_ONLY</span>
+      {/* Footer */}
+      <footer className="h-10 border-t border-slate-800 bg-slate-900 flex items-center px-8 justify-between text-[10px] font-mono text-slate-500 shrink-0">
+        <div className="flex gap-6">
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            RPC_ENDPOINT: OK
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            WSS_SOCKET: STABLE
+          </span>
         </div>
-        <div>(C) 2026 BASEFLOW_OS :: VER_0.9.2_BETA</div>
+        <div>NODE_INSTANCE: 104.22.41.98 // PORT: 8545</div>
       </footer>
     </main>
   );
 }
 
-function StatBox({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
+function HeaderStat({ label, value, color = "" }: { label: string, value: string, color?: string }) {
   return (
-    <div className="p-6 border-r border-white/10 last:border-r-0">
-      <div className="flex items-center gap-2 mb-2 opacity-50">
-        {icon}
-        <span className="text-[10px] font-bold uppercase tracking-widest">{label}</span>
-      </div>
-      <div className="text-xl font-bold tracking-tight">{value}</div>
+    <div className="flex flex-col">
+      <span className="text-slate-500 uppercase">{label}</span>
+      <span className={color}>{value}</span>
     </div>
   );
 }
 
-function HealthGauge({ label, status, progress }: { label: string, status: string, progress: number }) {
+function InfrastructureCard({ id, tx, status, sync, active = false, disabled = false }: any) {
+  const statusColors: any = {
+    emerald: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]',
+    amber: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]',
+    slate: 'bg-slate-500',
+  };
+
   return (
-    <div className="space-y-1.5">
-      <div className="flex justify-between text-[10px] items-center">
-        <span className="opacity-40 uppercase tracking-wider">{label}</span>
-        <span className="font-bold">{status}</span>
+    <div className={cn(
+      "p-4 border-l-2 transition-all cursor-pointer",
+      active ? "border-indigo-500 bg-slate-900/80" : "border-slate-800 bg-slate-900/20 hover:bg-slate-900/40",
+      disabled && "opacity-50 grayscale cursor-not-allowed"
+    )}>
+      <div className="flex justify-between items-start mb-1">
+        <span className={cn("font-bold text-xs uppercase", active ? "text-slate-100" : "text-slate-400")}>{id}</span>
+        <span className={cn("w-2 h-2 rounded-full", statusColors[status])} />
       </div>
-      <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+      <p className="text-[10px] text-slate-500 font-mono">{tx}</p>
+      <div className="mt-3 text-[10px] flex justify-between font-mono">
+        <span className="text-slate-600 uppercase">Sync</span>
+        <span className="text-indigo-400">{sync}</span>
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({ label, value, color = "text-slate-100" }: { label: string, value: string, color?: string }) {
+  return (
+    <div className="border border-slate-800 p-5 bg-slate-900/30 relative overflow-hidden group">
+      <div className="text-slate-500 text-[10px] font-bold uppercase mb-2 tracking-tighter">{label}</div>
+      <div className={cn("text-3xl font-light font-mono tracking-tighter relative z-10", color)}>{value}</div>
+      <div className="absolute bottom-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-all">
+         <div className="w-12 h-12 border-4 border-indigo-500 rounded-full"></div>
+      </div>
+    </div>
+  );
+}
+
+function ResourceBar({ label, value }: { label: string, value: number }) {
+  return (
+    <div>
+      <div className="flex justify-between text-[10px] mb-1 font-mono uppercase tracking-widest">
+        <span className="text-slate-500">{label}</span>
+        <span>{value}%</span>
+      </div>
+      <div className="h-1 w-full bg-slate-800">
         <motion.div 
           initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          className="h-full bg-blue-500" 
+          animate={{ width: `${value}%` }}
+          className="h-full bg-indigo-500" 
         />
       </div>
     </div>
